@@ -10,8 +10,9 @@
   },
   "dependencies": {
     "@google/genai": "^1.35.0",
-    "react-dom": "^19.2.3",
+    "@vercel/analytics": "^1.6.1",
     "react": "^19.2.3",
+    "react-dom": "^19.2.3",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1"
   },

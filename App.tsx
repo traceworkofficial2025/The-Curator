@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { AppState, Message, WorkflowMode } from './types';
 import { initializeGemini, generateStream, generateScopeChecklist } from './services/geminiService';
 import { WorkflowCard } from './components/WorkflowCard';
@@ -432,6 +433,9 @@ const App: React.FC = () => {
           </div>
         </div>
       </main>
+
+      {/* Vercel Web Analytics */}
+      <Analytics />
     </div>
   );
 };
