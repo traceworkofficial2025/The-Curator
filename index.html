@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#050505" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Curator | Intelligent Security Codex</title>
+    <link rel="manifest" href="/manifest.json" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            },
+            colors: {
+              hacker: {
+                950: '#050505', // Deep black
+                900: '#0a0a0a',
+                800: '#121212',
+              },
+              neon: {
+                green: '#00ff41',
+                red: '#ff0033',
+                blue: '#00f3ff',
+                yellow: '#fcee0a'
+              }
+            },
+            animation: {
+              'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      /* Smooth scrolling and transitions */
+      html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        overscroll-behavior-y: none;
+        background-color: #050505;
+        color: #e5e5e5;
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      
+      /* Terminal / IDE Styling */
+      .markdown-body {
+        font-family: 'Inter', sans-serif;
+      }
+      .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+        font-family: 'JetBrains Mono', monospace;
+        letter-spacing: -0.02em;
+      }
+      .markdown-body h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; color: #00ff41; text-transform: uppercase; letter-spacing: 0.05em; }
+      .markdown-body h2 { font-size: 1.25rem; font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.75rem; color: #fff; border-bottom: 1px solid rgba(0, 255, 65, 0.2); padding-bottom: 0.25rem; }
+      .markdown-body h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.25rem; margin-bottom: 0.5rem; color: #00f3ff; }
+      .markdown-body p { margin-bottom: 1rem; line-height: 1.6; color: #d4d4d4; }
+      .markdown-body ul { list-style-type: none; padding-left: 0; margin-bottom: 1rem; }
+      .markdown-body ul li::before { content: ">"; color: #00ff41; margin-right: 0.5rem; font-family: 'JetBrains Mono'; }
+      .markdown-body ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 1rem; color: #00ff41; }
+      .markdown-body li { margin-bottom: 0.25rem; color: #d4d4d4; }
+      .markdown-body code { font-family: 'JetBrains Mono', monospace; background-color: rgba(255, 255, 255, 0.05); padding: 0.1rem 0.4rem; border-radius: 0.25rem; font-size: 0.9em; color: #fcee0a; border: 1px solid rgba(255, 255, 255, 0.1); }
+      .markdown-body pre { background-color: #0a0a0a; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1rem; border: 1px solid rgba(0, 255, 65, 0.2); }
+      .markdown-body pre code { background-color: transparent; padding: 0; color: inherit; border: none; }
+      .markdown-body strong { font-weight: 600; color: #fff; }
+      .markdown-body blockquote { border-left: 2px solid #00ff41; padding-left: 1rem; font-style: italic; margin-bottom: 1rem; color: rgba(255, 255, 255, 0.6); background: linear-gradient(90deg, rgba(0,255,65,0.05) 0%, transparent 100%); padding: 0.5rem 1rem; }
+      .markdown-body table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-family: 'JetBrains Mono'; font-size: 0.85rem; }
+      .markdown-body th, .markdown-body td { border: 1px solid rgba(255, 255, 255, 0.1); padding: 0.5rem; text-align: left; }
+      .markdown-body th { background-color: rgba(255, 255, 255, 0.05); color: #00ff41; }
+      
+      /* CRT/Scanline Effect Overlay */
+      .scanlines {
+        background: linear-gradient(
+          to bottom,
+          rgba(255,255,255,0),
+          rgba(255,255,255,0) 50%,
+          rgba(0,0,0,0.02) 50%,
+          rgba(0,0,0,0.02)
+        );
+        background-size: 100% 4px;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        pointer-events: none;
+        z-index: 9999;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://esm.sh/@google/genai@^1.35.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-markdown": "https://esm.sh/react-markdown@^10.1.0",
+    "remark-gfm": "https://esm.sh/remark-gfm@^4.0.1"
+  }
+}
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(registration => console.log('SW registered: ', registration))
+        .catch(err => console.log('SW registration failed: ', err));
+    });
+  }
+</script>
+</head>
+  <body class="bg-hacker-950 text-slate-100 antialiased selection:bg-neon-green selection:text-black">
+    <div class="scanlines"></div>
+    <div id="root"></div>
+  </body>
+</html>

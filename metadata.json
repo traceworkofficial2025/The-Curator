@@ -1,0 +1,5 @@
+{
+  "name": "Curator",
+  "description": "A mobile-first, ethical bug bounty coach and documentation assistant designed for professional researchers. Generates submission-ready reports, safe PoCs, and authorized testing playbooks.",
+  "requestFramePermissions": []
+}
