@@ -8,6 +8,36 @@ export const initializeGemini = (apiKey: string) => {
   aiInstance = new GoogleGenAI({ apiKey });
 };
 
+// Helper to enforce Gemini's strict User -> Model -> User turn policy
+const sanitizeHistory = (history: { role: string; content: string }[]) => {
+  const clean: { role: 'user' | 'model'; parts: { text: string }[] }[] = [];
+  
+  // 1. Filter valid roles only (Exclude system messages)
+  const filtered = history.filter(m => m.role === 'user' || m.role === 'model');
+
+  for (const msg of filtered) {
+    const role = msg.role as 'user' | 'model';
+    
+    if (clean.length === 0) {
+      // History must start with User. If first msg is Model, ignore it (orphaned).
+      if (role === 'user') {
+        clean.push({ role, parts: [{ text: msg.content }] });
+      }
+    } else {
+      const last = clean[clean.length - 1];
+      if (last.role === role) {
+        // Merge consecutive messages of the same role
+        // This fixes issues where a filtered system message left two Users adjacent
+        last.parts[0].text += "\n\n" + msg.content;
+      } else {
+        clean.push({ role, parts: [{ text: msg.content }] });
+      }
+    }
+  }
+
+  return clean;
+};
+
 export const generateStream = async (
   prompt: string, 
   history: { role: string; content: string }[]
@@ -16,18 +46,22 @@ export const generateStream = async (
     throw new Error("API Key not set");
   }
 
-  // Use gemini-3-pro-preview for complex reasoning and high quality reports
-  const modelId = "gemini-3-pro-preview";
+  // Use gemini-3-flash-preview for speed and reliability
+  const modelId = "gemini-3-flash-preview";
 
-  // Filter history to only include last few turns to maintain context but avoid token limits if conversation gets huge
-  // Map 'user' and 'model' roles correctly.
-  const contents = history.map(msg => ({
-    role: msg.role === 'user' ? 'user' : 'model',
-    parts: [{ text: msg.content }]
-  }));
-  
-  // Add the new user prompt
-  contents.push({ role: 'user', parts: [{ text: prompt }] });
+  // Sanitize history to prevent API errors
+  const contents = sanitizeHistory(history);
+
+  // Check strict turn taking for the new prompt
+  if (contents.length > 0 && contents[contents.length - 1].role === 'user') {
+    // If the last message in history was User (e.g. previous error/interruption), 
+    // we append the new prompt to it rather than creating a new 'User' turn,
+    // which would cause a "User, User" sequence error.
+    contents[contents.length - 1].parts[0].text += "\n\n" + prompt;
+  } else {
+    // Standard case: Last was Model, so we add new User prompt.
+    contents.push({ role: 'user', parts: [{ text: prompt }] });
+  }
 
   try {
     const responseStream = await aiInstance.models.generateContentStream({
@@ -35,13 +69,11 @@ export const generateStream = async (
       contents: contents,
       config: {
         systemInstruction: SYSTEM_INSTRUCTION,
-        thinkingConfig: { thinkingBudget: 4096 }, // Enable thinking for better reasoning on vulnerability reports
       },
     });
 
     return (async function* () {
       for await (const chunk of responseStream) {
-         // The SDK types might be tricky, safely extracting text
          const text = chunk.text;
          if (text) {
             yield text;
@@ -59,7 +91,7 @@ export const generateScopeChecklist = async (scopeText: string): Promise<ScopeCh
     throw new Error("API Key not set");
   }
 
-  const modelId = "gemini-3-flash-preview"; // Flash is sufficient and faster for structured extraction
+  const modelId = "gemini-3-flash-preview"; 
 
   const prompt = `
     Analyze the following bug bounty program scope and generate a comprehensive, actionable checklist for a researcher.
