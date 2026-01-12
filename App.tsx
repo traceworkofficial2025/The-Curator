@@ -5,6 +5,29 @@ import { WorkflowCard } from './components/WorkflowCard';
 import { MarkdownRenderer } from './components/MarkdownRenderer';
 import { ScopeChecklistView } from './components/ScopeChecklistView';
 
+// Robust Logo Component to handle offline/broken links
+const Logo = ({ className, fallbackFontSize = "text-xl" }: { className?: string, fallbackFontSize?: string }) => {
+  const [error, setError] = useState(false);
+  const LOGO_URL = "https://drive.google.com/uc?export=view&id=1IDNeZ5SSvNh8wln7fQwTrTAt5ml8bQ4f";
+
+  if (error) {
+    return (
+      <div className={`w-full h-full flex items-center justify-center bg-black text-neon-green font-bold font-mono ${fallbackFontSize}`}>
+        C
+      </div>
+    );
+  }
+
+  return (
+    <img 
+      src={LOGO_URL} 
+      alt="Curator Logo" 
+      className={`object-cover w-full h-full ${className || ''}`}
+      onError={() => setError(true)}
+    />
+  );
+};
+
 const App: React.FC = () => {
   const [apiKey, setApiKey] = useState<string>(process.env.API_KEY || '');
   const [showKeyModal, setShowKeyModal] = useState<boolean>(!process.env.API_KEY);
@@ -230,7 +253,7 @@ const App: React.FC = () => {
     <div className="flex h-screen bg-hacker-950 text-slate-100 overflow-hidden font-sans">
       {/* API Key Modal */}
       {showKeyModal && !isOffline && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4">
           <div className="bg-hacker-900 rounded-lg p-8 max-w-md w-full border border-neon-green/30 shadow-[0_0_20px_rgba(0,255,65,0.1)]">
             <h2 className="text-xl font-mono font-bold mb-4 text-center text-neon-green tracking-wider">AUTHENTICATION_REQUIRED</h2>
             <p className="text-sm text-slate-400 mb-6 text-center font-mono">
@@ -260,8 +283,8 @@ const App: React.FC = () => {
       {/* Sidebar (Desktop) */}
       <aside className="hidden md:flex flex-col w-80 border-r border-slate-800 bg-hacker-900/50 backdrop-blur z-20">
         <div className="p-6 border-b border-slate-800 flex items-center gap-3">
-          <div className="w-10 h-10 bg-black border border-neon-green rounded flex items-center justify-center shadow-[0_0_10px_rgba(0,255,65,0.2)]">
-            <span className="text-neon-green font-bold text-xl font-mono">C</span>
+          <div className="w-10 h-10 min-w-[2.5rem] bg-black border border-neon-green rounded flex items-center justify-center shadow-[0_0_10px_rgba(0,255,65,0.2)] overflow-hidden">
+            <Logo />
           </div>
           <div>
             <h1 className="text-lg font-bold tracking-widest text-white font-mono">CURATOR</h1>
@@ -312,10 +335,10 @@ const App: React.FC = () => {
       {/* Main Content */}
       <main className="flex-1 flex flex-col relative h-full">
         {/* Mobile Header */}
-        <div className="md:hidden flex justify-between items-center p-4 border-b border-slate-800 bg-hacker-950 sticky top-0 z-10">
+        <div className="md:hidden flex justify-between items-center p-4 border-b border-slate-800 bg-hacker-950 sticky top-0 z-30">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-black border border-neon-green rounded flex items-center justify-center">
-              <span className="text-neon-green font-bold text-lg font-mono">C</span>
+            <div className="w-8 h-8 min-w-[2rem] bg-black border border-neon-green rounded flex items-center justify-center overflow-hidden">
+              <Logo fallbackFontSize="text-lg" />
             </div>
             <span className="font-bold font-mono tracking-widest">CURATOR</span>
           </div>
@@ -335,8 +358,10 @@ const App: React.FC = () => {
               {state.messages.length === 0 && (
                 <div className="flex h-full flex-col items-center justify-center text-center p-6 opacity-40 select-none pointer-events-none">
                   <div className="w-24 h-24 border border-dashed border-slate-700 rounded-full flex items-center justify-center mb-6 animate-[spin_10s_linear_infinite]">
-                     <div className="w-20 h-20 border border-slate-800 rounded-full flex items-center justify-center">
-                        <div className={`w-2 h-2 rounded-full ${isOffline ? 'bg-neon-red' : 'bg-neon-green'}`}></div>
+                     <div className="w-20 h-20 border border-slate-800 rounded-full flex items-center justify-center overflow-hidden p-2">
+                        <div className="w-full h-full rounded-full overflow-hidden opacity-50">
+                           <Logo fallbackFontSize="text-4xl" />
+                        </div>
                      </div>
                   </div>
                   <h2 className="text-2xl font-mono font-bold mb-2 text-slate-300">
